@@ -1,0 +1,38 @@
+services:
+  web:
+    build: ./docker
+    container_name: rpo_mgj_web
+    ports:
+      - "8090:80"
+    volumes:
+      - ./public:/var/www/html
+      - ./src:/var/www/src
+      - ./storage:/var/www/storage
+    environment:
+      DB_HOST: db
+      DB_NAME: rpo_mgj
+      DB_USER: rpo
+      DB_PASS: rpo
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    container_name: rpo_mgj_db
+    environment:
+      MYSQL_DATABASE: rpo_mgj
+      MYSQL_USER: rpo
+      MYSQL_PASSWORD: rpo
+      MYSQL_ROOT_PASSWORD: rpo_root
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_slovenian_ci
+    volumes:
+      - ./db:/docker-entrypoint-initdb.d:ro
+      - rpo_mgj_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-urpo", "-prpo"]
+      interval: 3s
+      retries: 40
+
+volumes:
+  rpo_mgj_data:
