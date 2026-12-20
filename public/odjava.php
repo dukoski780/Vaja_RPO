@@ -9,9 +9,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 preveri_csrf();
 
 $kosarica = $_SESSION['kosarica'] ?? [];
+$jezik = jezik();
 $_SESSION = [];
 session_regenerate_id(true);
 $_SESSION['kosarica'] = $kosarica;
+$_SESSION['jezik'] = $jezik;
 
 obvestilo('Uspešno ste se odjavili.');
 preusmeri('/prijava.php');

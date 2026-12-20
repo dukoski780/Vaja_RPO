@@ -15,7 +15,7 @@ $izdelek = $st->fetch();
 if (!$izdelek) {
     http_response_code(404);
     glava('Izdelek ne obstaja');
-    echo '<div class="prazno"><h1>Izdelek ne obstaja</h1><a class="gumb" href="/izdelki.php">Nazaj na izdelke</a></div>';
+    echo '<div class="prazno"><h1>' . t('Izdelek ne obstaja') . '</h1><a class="gumb" href="/izdelki.php">' . t('Nazaj na izdelke') . '</a></div>';
     noga();
     exit;
 }
@@ -46,25 +46,25 @@ foreach ($razlicice as $r) {
 
 $zvezdice = fn(float $o) => str_repeat('★', (int) round($o)) . str_repeat('☆', 5 - (int) round($o));
 
-glava($izdelek['naziv'], $izdelek['kategorija_slug']);
+glava(tb($izdelek['naziv']), $izdelek['kategorija_slug']);
 ?>
 <nav class="drobtine">
-    <a href="/">Domov</a> / <a href="/izdelki.php?kategorija=<?= e($izdelek['kategorija_slug']) ?>"><?= e($izdelek['kategorija']) ?></a> / <?= e($izdelek['naziv']) ?>
+    <a href="/"><?= t('Domov') ?></a> / <a href="/izdelki.php?kategorija=<?= e($izdelek['kategorija_slug']) ?>"><?= e(tb($izdelek['kategorija'])) ?></a> / <?= e(tb($izdelek['naziv'])) ?>
 </nav>
 
 <div class="izdelek">
     <div class="izdelek-galerija">
-        <img id="glavna-slika" src="<?= e(slika_url($id, $barve[$izbranaBarva]['hex'])) ?>" alt="<?= e($izdelek['naziv']) ?>">
+        <img id="glavna-slika" src="<?= e(slika_url($id, $barve[$izbranaBarva]['hex'])) ?>" alt="<?= e(tb($izdelek['naziv'])) ?>">
     </div>
 
     <div class="izdelek-podatki">
         <div class="kartica-znamka"><?= e($izdelek['znamka']) ?></div>
-        <h1><?= e($izdelek['naziv']) ?></h1>
+        <h1><?= e(tb($izdelek['naziv'])) ?></h1>
         <?php if ($ocene): ?>
-            <a href="#ocene" class="ocena-povzetek"><span class="zvezdice"><?= $zvezdice($povprecje) ?></span> <?= number_format($povprecje, 1, ',', '') ?> (<?= count($ocene) ?> <?= count($ocene) === 1 ? 'ocena' : (count($ocene) === 2 ? 'oceni' : 'ocene') ?>)</a>
+            <a href="#ocene" class="ocena-povzetek"><span class="zvezdice"><?= $zvezdice($povprecje) ?></span> <?= number_format($povprecje, 1, ',', '') ?> (<?= count($ocene) ?> <?= t(count($ocene) === 1 ? 'ocena' : (count($ocene) === 2 ? 'oceni' : 'ocene')) ?>)</a>
         <?php endif; ?>
-        <div class="izdelek-cena"><?= cena($izdelek['cena']) ?> <small>z DDV</small></div>
-        <p class="izdelek-kratek"><?= e($izdelek['kratek_opis']) ?></p>
+        <div class="izdelek-cena"><?= cena($izdelek['cena']) ?> <small><?= t('z DDV') ?></small></div>
+        <p class="izdelek-kratek"><?= e(tb($izdelek['kratek_opis'])) ?></p>
 
         <form action="/kosarica.php" method="post" class="izbira" id="izbira"
               data-razlicice='<?= e(json_encode($zaJs, JSON_UNESCAPED_UNICODE)) ?>' data-izdelek="<?= $id ?>">
@@ -74,11 +74,11 @@ glava($izdelek['naziv'], $izdelek['kategorija_slug']);
             <input type="hidden" name="razlicica_id" id="razlicica_id" value="">
 
             <div class="izbira-vrstica">
-                <span class="izbira-oznaka">Barva: <strong id="ime-barve"><?= e($izbranaBarva) ?></strong></span>
+                <span class="izbira-oznaka"><?= t('Barva') ?>: <strong id="ime-barve"><?= e(tb($izbranaBarva)) ?></strong></span>
                 <div class="barve barve-velike">
                     <?php foreach ($barve as $ime => $b): ?>
-                        <label class="barva-izbira" title="<?= e($ime) ?>">
-                            <input type="radio" name="barva" value="<?= e($ime) ?>" data-hex="<?= e(ltrim($b['hex'], '#')) ?>" <?= $ime === $izbranaBarva ? 'checked' : '' ?>>
+                        <label class="barva-izbira" title="<?= e(tb($ime)) ?>">
+                            <input type="radio" name="barva" value="<?= e($ime) ?>" data-ime="<?= e(tb($ime)) ?>" data-hex="<?= e(ltrim($b['hex'], '#')) ?>" <?= $ime === $izbranaBarva ? 'checked' : '' ?>>
                             <span style="background: <?= e($b['hex']) ?>"></span>
                         </label>
                     <?php endforeach; ?>
@@ -86,7 +86,7 @@ glava($izdelek['naziv'], $izdelek['kategorija_slug']);
             </div>
 
             <div class="izbira-vrstica">
-                <span class="izbira-oznaka">Velikost: <strong id="ime-velikosti">izberite</strong></span>
+                <span class="izbira-oznaka"><?= t('Velikost') ?>: <strong id="ime-velikosti"><?= t('izberite') ?></strong></span>
                 <div class="velikosti velikosti-velike" id="velikosti">
                     <?php foreach (VELIKOSTI as $v): $z = $zaJs[$izbranaBarva][$v]['zaloga'] ?? 0; ?>
                         <label class="cip<?= $z ? '' : ' razprodano' ?>"><input type="radio" name="velikost" value="<?= $v ?>" <?= $z ? '' : 'disabled' ?>><span><?= $v ?></span></label>
@@ -97,57 +97,57 @@ glava($izdelek['naziv'], $izdelek['kategorija_slug']);
 
             <div class="izbira-dodaj">
                 <div class="kolicina">
-                    <button type="button" data-kolicina="-1" aria-label="Manj">−</button>
+                    <button type="button" data-kolicina="-1" aria-label="<?= t('Manj') ?>">−</button>
                     <input type="number" name="kolicina" value="1" min="1" max="10" id="kolicina">
-                    <button type="button" data-kolicina="1" aria-label="Več">+</button>
+                    <button type="button" data-kolicina="1" aria-label="<?= t('Več') ?>">+</button>
                 </div>
                 <button type="submit" class="gumb gumb-poln gumb-dodaj" id="gumb-dodaj" <?= $razpRazred === 'ni' ? 'disabled' : '' ?>>
-                    <?= $razpRazred === 'ni' ? 'Ni na zalogi' : 'Dodaj v košarico' ?>
+                    <?= $razpRazred === 'ni' ? t('Ni na zalogi') : t('Dodaj v košarico') ?>
                 </button>
             </div>
         </form>
 
         <ul class="prednosti">
             <li><span class="zaloga zaloga-<?= $razpRazred ?>"><?= $razp ?></span></li>
-            <li>Garancija <?= (int) ($izdelek['garancija_mesecev'] / 12) ?> leti</li>
-            <li>Dostava v 1–3 delovnih dneh</li>
+            <li><?= t('Garancija %d leti', (int) ($izdelek['garancija_mesecev'] / 12)) ?></li>
+            <li><?= t('Dostava v 1–3 delovnih dneh') ?></li>
         </ul>
 
         <div class="zavihki">
             <details open>
-                <summary>Opis izdelka</summary>
-                <p><?= nl2br(e($izdelek['dolg_opis'])) ?></p>
+                <summary><?= t('Opis izdelka') ?></summary>
+                <p><?= nl2br(e(tb($izdelek['dolg_opis']))) ?></p>
             </details>
             <details open>
-                <summary>Tehnične podrobnosti</summary>
+                <summary><?= t('Tehnične podrobnosti') ?></summary>
                 <table class="podrobnosti">
-                    <tr><th>Material</th><td><?= e($izdelek['material']) ?></td></tr>
-                    <tr><th>Znamka</th><td><?= e($izdelek['znamka']) ?></td></tr>
-                    <tr><th>Dobavitelj</th><td><?= e($izdelek['dobavitelj']) ?></td></tr>
-                    <tr><th>Velikosti</th><td><?= implode(', ', VELIKOSTI) ?></td></tr>
-                    <tr><th>Garancija</th><td><?= (int) $izdelek['garancija_mesecev'] ?> mesecev</td></tr>
+                    <tr><th><?= t('Material') ?></th><td><?= e(tb($izdelek['material'])) ?></td></tr>
+                    <tr><th><?= t('Znamka') ?></th><td><?= e($izdelek['znamka']) ?></td></tr>
+                    <tr><th><?= t('Dobavitelj') ?></th><td><?= e($izdelek['dobavitelj']) ?></td></tr>
+                    <tr><th><?= t('Velikosti') ?></th><td><?= implode(', ', VELIKOSTI) ?></td></tr>
+                    <tr><th><?= t('Garancija') ?></th><td><?= t('%d mesecev', (int) $izdelek['garancija_mesecev']) ?></td></tr>
                 </table>
-                <ul class="nega"><?php foreach (explode("\n", $izdelek['tehnicne_podrobnosti']) as $vrstica): ?><li><?= e($vrstica) ?></li><?php endforeach; ?></ul>
+                <ul class="nega"><?php foreach (explode("\n", $izdelek['tehnicne_podrobnosti']) as $vrstica): ?><li><?= e(tb($vrstica)) ?></li><?php endforeach; ?></ul>
             </details>
             <details>
-                <summary>Garancija in vračilo</summary>
-                <p>Za izdelek velja <?= (int) ($izdelek['garancija_mesecev'] / 12) ?>-letna garancija. Neustrezen izdelek lahko vrnete v 30 dneh.</p>
-                <p><a href="<?= e($izdelek['povezava']) ?>" target="_blank" rel="noopener">Uradna stran izdelka ↗</a></p>
+                <summary><?= t('Garancija in vračilo') ?></summary>
+                <p><?= t('Za izdelek velja %d-letna garancija. Neustrezen izdelek lahko vrnete v 30 dneh.', (int) ($izdelek['garancija_mesecev'] / 12)) ?></p>
+                <p><a href="<?= e($izdelek['povezava']) ?>" target="_blank" rel="noopener"><?= t('Uradna stran izdelka ↗') ?></a></p>
             </details>
         </div>
     </div>
 </div>
 
 <section class="ocene" id="ocene">
-    <h2>Mnenja kupk</h2>
+    <h2><?= t('Mnenja kupk') ?></h2>
     <?php if (!$ocene): ?>
-        <p>Izdelek še nima ocen.</p>
+        <p><?= t('Izdelek še nima ocen.') ?></p>
     <?php endif; ?>
     <div class="ocene-mreza">
         <?php foreach ($ocene as $o): ?>
             <article class="ocena">
                 <div class="zvezdice"><?= $zvezdice((float) $o['ocena']) ?></div>
-                <p>“<?= e($o['komentar']) ?>”</p>
+                <p>“<?= e(tb($o['komentar'])) ?>”</p>
                 <small><?= e($o['ime']) ?> · <?= date('d. m. Y', strtotime($o['ustvarjeno'])) ?></small>
             </article>
         <?php endforeach; ?>

@@ -26,18 +26,18 @@ glava('Novo geslo', 'prijava');
 ?>
 <div class="racun-ovoj">
     <div class="racun-kartica racun-ozka">
-        <h1>Nastavite novo geslo</h1>
+        <h1><?= t('Nastavite novo geslo') ?></h1>
         <?php if (!$zahteva): ?>
-            <div class="obvestilo obvestilo-napaka">Povezava ni veljavna ali je potekla.</div>
-            <a class="gumb gumb-obroba gumb-sirok" href="/pozabljeno-geslo.php">Zahtevaj novo povezavo</a>
+            <div class="obvestilo obvestilo-napaka"><?= t('Povezava ni veljavna ali je potekla.') ?></div>
+            <a class="gumb gumb-obroba gumb-sirok" href="/pozabljeno-geslo.php"><?= t('Zahtevaj novo povezavo') ?></a>
         <?php else: ?>
             <form method="post" novalidate>
                 <?= csrf_polje() ?>
                 <input type="hidden" name="zeton" value="<?= e($zeton) ?>">
                 <?= polje('geslo', 'Novo geslo', [], $napake, 'password', 'autocomplete="new-password" required autofocus') ?>
                 <?= polje('geslo2', 'Ponovite novo geslo', [], $napake, 'password', 'autocomplete="new-password" required') ?>
-                <small class="namig">Najmanj 8 znakov, vsaj ena črka in ena številka.</small>
-                <button class="gumb gumb-poln gumb-sirok">Shrani novo geslo</button>
+                <small class="namig"><?= t('Najmanj 8 znakov, vsaj ena črka in ena številka.') ?></small>
+                <button class="gumb gumb-poln gumb-sirok"><?= t('Shrani novo geslo') ?></button>
             </form>
         <?php endif; ?>
     </div>

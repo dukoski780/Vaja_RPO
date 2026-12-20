@@ -26,6 +26,14 @@ $razvrstitve = [
     'naziv_asc' => ['Naziv: A–Ž', 'i.naziv ASC'],
     'naziv_desc' => ['Naziv: Ž–A', 'i.naziv DESC'],
 ];
+if (jezik() !== 'sl') {
+    // Razvrščanje po prevedenem nazivu.
+    $nazivi = array_map('tb', $pdo->query('SELECT id, naziv FROM izdelki')->fetchAll(PDO::FETCH_KEY_PAIR));
+    asort($nazivi);
+    $vrstniRed = 'FIELD(i.id, ' . implode(',', array_keys($nazivi)) . ')';
+    $razvrstitve['naziv_asc'][1] = $vrstniRed;
+    $razvrstitve['naziv_desc'][1] = $vrstniRed . ' DESC';
+}
 if (!isset($razvrstitve[$razvrsti])) {
     $razvrsti = 'privzeto';
 }
@@ -45,9 +53,16 @@ if ($kategorija) {
     $p[] = $kategorija['id'];
 }
 if ($iskanje !== '') {
-    $pogoji[] = '(i.naziv LIKE ? OR i.kratek_opis LIKE ?)';
-    $p[] = "%$iskanje%";
-    $p[] = "%$iskanje%";
+    if (jezik() === 'sl') {
+        $pogoji[] = '(i.naziv LIKE ? OR i.kratek_opis LIKE ?)';
+        $p[] = "%$iskanje%";
+        $p[] = "%$iskanje%";
+    } else {
+        // V bazi so slovenska besedila, zato v drugem jeziku iščemo po prevodih.
+        $zadetki = array_filter($pdo->query('SELECT id, naziv, kratek_opis FROM izdelki')->fetchAll(),
+            fn($i) => mb_stripos(tb($i['naziv'] . ' ' . $i['kratek_opis']), $iskanje) !== false);
+        $pogoji[] = 'i.id IN (' . implode(',', array_column($zadetki, 'id') ?: [0]) . ')';
+    }
 }
 $vstavi = function (string $stolpec, array $vrednosti) use (&$pogoji, &$p) {
     if ($vrednosti) {
@@ -118,17 +133,17 @@ function url_z(array $spremembe): string
     return '/izdelki.php' . ($q ? '?' . http_build_query($q) : '');
 }
 
-$naslov = $kategorija['naziv'] ?? ($iskanje !== '' ? "Iskanje: $iskanje" : 'Vsi izdelki');
+$naslov = $kategorija ? tb($kategorija['naziv']) : ($iskanje !== '' ? t('Iskanje: %s', $iskanje) : t('Vsi izdelki'));
 $aktivniFiltri = count($izbZnamke) + count($izbDobavitelji) + count($izbZaloga) + count($izbVelikosti) + count($izbBarve) + ($cenaOd !== null) + ($cenaDo !== null);
 
 glava($naslov, $kategorija['slug'] ?? 'vse');
 ?>
-<nav class="drobtine"><a href="/">Domov</a> / <?= $kategorija ? '<a href="/izdelki.php">Izdelki</a> / ' . e($kategorija['naziv']) : 'Izdelki' ?></nav>
+<nav class="drobtine"><a href="/"><?= t('Domov') ?></a> / <?= $kategorija ? '<a href="/izdelki.php">' . t('Izdelki') . '</a> / ' . e(tb($kategorija['naziv'])) : t('Izdelki') ?></nav>
 
 <div class="seznam-glava">
     <div>
         <h1><?= e($naslov) ?></h1>
-        <p class="podnaslov"><?= e($kategorija['opis'] ?? 'Celotna ponudba pajkic in oblačil') ?></p>
+        <p class="podnaslov"><?= e($kategorija ? tb($kategorija['opis']) : t('Celotna ponudba pajkic in oblačil')) ?></p>
     </div>
 </div>
 
@@ -139,12 +154,12 @@ glava($naslov, $kategorija['slug'] ?? 'vse');
         <input type="hidden" name="razvrsti" value="<?= e($razvrsti) ?>">
 
         <div class="filtri-glava">
-            <strong>Filtri<?= $aktivniFiltri ? " ($aktivniFiltri)" : '' ?></strong>
-            <?php if ($aktivniFiltri): ?><a href="<?= e(url_z(['znamka' => null, 'dobavitelj' => null, 'zaloga' => null, 'velikost' => null, 'barva' => null, 'cena_od' => null, 'cena_do' => null, 'stran' => null])) ?>">Počisti</a><?php endif; ?>
+            <strong><?= t('Filtri') ?><?= $aktivniFiltri ? " ($aktivniFiltri)" : '' ?></strong>
+            <?php if ($aktivniFiltri): ?><a href="<?= e(url_z(['znamka' => null, 'dobavitelj' => null, 'zaloga' => null, 'velikost' => null, 'barva' => null, 'cena_od' => null, 'cena_do' => null, 'stran' => null])) ?>"><?= t('Počisti') ?></a><?php endif; ?>
         </div>
 
         <fieldset>
-            <legend>Velikost</legend>
+            <legend><?= t('Velikost') ?></legend>
             <div class="velikosti">
                 <?php foreach (VELIKOSTI as $v): ?>
                     <label class="cip"><input type="checkbox" name="velikost[]" value="<?= $v ?>" <?= in_array($v, $izbVelikosti, true) ? 'checked' : '' ?>><span><?= $v ?></span></label>
@@ -153,10 +168,10 @@ glava($naslov, $kategorija['slug'] ?? 'vse');
         </fieldset>
 
         <fieldset>
-            <legend>Barva</legend>
+            <legend><?= t('Barva') ?></legend>
             <div class="barve">
                 <?php foreach ($barve as $b): ?>
-                    <label class="barva-izbira" title="<?= e($b['barva']) ?>">
+                    <label class="barva-izbira" title="<?= e(tb($b['barva'])) ?>">
                         <input type="checkbox" name="barva[]" value="<?= e($b['barva']) ?>" <?= in_array($b['barva'], $izbBarve, true) ? 'checked' : '' ?>>
                         <span style="background: <?= e($b['hex']) ?>"></span>
                     </label>
@@ -165,7 +180,7 @@ glava($naslov, $kategorija['slug'] ?? 'vse');
         </fieldset>
 
         <fieldset>
-            <legend>Cena (€)</legend>
+            <legend><?= t('Cena (€)') ?></legend>
             <div class="cena-razpon">
                 <input type="number" name="cena_od" min="0" step="1" placeholder="<?= (int) $meje['od'] ?>" value="<?= $cenaOd !== null ? e((string) $cenaOd) : '' ?>">
                 <span>–</span>
@@ -174,38 +189,38 @@ glava($naslov, $kategorija['slug'] ?? 'vse');
         </fieldset>
 
         <fieldset>
-            <legend>Znamka</legend>
+            <legend><?= t('Znamka') ?></legend>
             <?php foreach ($znamke as $z): ?>
                 <label class="potrditev"><input type="checkbox" name="znamka[]" value="<?= $z['id'] ?>" <?= in_array($z['id'], $izbZnamke, true) ? 'checked' : '' ?>> <?= e($z['naziv']) ?></label>
             <?php endforeach; ?>
         </fieldset>
 
         <fieldset>
-            <legend>Razpoložljivost</legend>
+            <legend><?= t('Razpoložljivost') ?></legend>
             <?php foreach (['na' => 'Na zalogi', 'malo' => 'Zadnji kosi', 'ni' => 'Ni na zalogi'] as $k => $oznaka): ?>
-                <label class="potrditev"><input type="checkbox" name="zaloga[]" value="<?= $k ?>" <?= in_array($k, $izbZaloga, true) ? 'checked' : '' ?>> <?= $oznaka ?></label>
+                <label class="potrditev"><input type="checkbox" name="zaloga[]" value="<?= $k ?>" <?= in_array($k, $izbZaloga, true) ? 'checked' : '' ?>> <?= t($oznaka) ?></label>
             <?php endforeach; ?>
         </fieldset>
 
         <fieldset>
-            <legend>Dobavitelj</legend>
+            <legend><?= t('Dobavitelj') ?></legend>
             <?php foreach ($dobavitelji as $d): ?>
                 <label class="potrditev"><input type="checkbox" name="dobavitelj[]" value="<?= $d['id'] ?>" <?= in_array($d['id'], $izbDobavitelji, true) ? 'checked' : '' ?>> <?= e($d['naziv']) ?></label>
             <?php endforeach; ?>
         </fieldset>
 
-        <button type="submit" class="gumb gumb-poln filtri-gumb">Prikaži rezultate</button>
+        <button type="submit" class="gumb gumb-poln filtri-gumb"><?= t('Prikaži rezultate') ?></button>
     </form>
 
     <section>
         <div class="orodna-vrstica">
-            <span><?= $skupaj ?> <?= $skupaj === 1 ? 'izdelek' : ($skupaj === 2 ? 'izdelka' : ($skupaj <= 4 && $skupaj > 0 ? 'izdelki' : 'izdelkov')) ?></span>
+            <span><?= $skupaj ?> <?= t($skupaj === 1 ? 'izdelek' : ($skupaj === 2 ? 'izdelka' : ($skupaj <= 4 && $skupaj > 0 ? 'izdelki' : 'izdelkov'))) ?></span>
             <div class="orodna-desno">
             <?php if ($strani > 1): ?>
                 <div class="mini-pager">
-                    <a class="<?= $stran <= 1 ? 'onemogoceno' : '' ?>" href="<?= e(url_z(['stran' => $stran - 1])) ?>" aria-label="Prejšnja stran">‹</a>
-                    <span>Stran <?= $stran ?> od <?= $strani ?></span>
-                    <a class="<?= $stran >= $strani ? 'onemogoceno' : '' ?>" href="<?= e(url_z(['stran' => $stran + 1])) ?>" aria-label="Naslednja stran">›</a>
+                    <a class="<?= $stran <= 1 ? 'onemogoceno' : '' ?>" href="<?= e(url_z(['stran' => $stran - 1])) ?>" aria-label="<?= t('Prejšnja stran') ?>">‹</a>
+                    <span><?= t('Stran %d od %d', $stran, $strani) ?></span>
+                    <a class="<?= $stran >= $strani ? 'onemogoceno' : '' ?>" href="<?= e(url_z(['stran' => $stran + 1])) ?>" aria-label="<?= t('Naslednja stran') ?>">›</a>
                 </div>
             <?php endif; ?>
             <form method="get" action="/izdelki.php" class="razvrsti">
@@ -214,10 +229,10 @@ glava($naslov, $kategorija['slug'] ?? 'vse');
                         <input type="hidden" name="<?= e($k) . (is_array($v) ? '[]' : '') ?>" value="<?= e((string) $vv) ?>">
                     <?php endforeach; ?>
                 <?php endforeach; ?>
-                <label>Razvrsti po
+                <label><?= t('Razvrsti po') ?>
                     <select name="razvrsti" data-samodejno>
                         <?php foreach ($razvrstitve as $k => [$oznaka]): ?>
-                            <option value="<?= $k ?>" <?= $k === $razvrsti ? 'selected' : '' ?>><?= $oznaka ?></option>
+                            <option value="<?= $k ?>" <?= $k === $razvrsti ? 'selected' : '' ?>><?= t($oznaka) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </label>
@@ -227,8 +242,8 @@ glava($naslov, $kategorija['slug'] ?? 'vse');
 
         <?php if (!$izdelki): ?>
             <div class="prazno">
-                <p>Ni izdelkov, ki bi ustrezali izbranim filtrom.</p>
-                <a class="gumb" href="<?= e($kategorija ? '/izdelki.php?kategorija=' . $kategorija['slug'] : '/izdelki.php') ?>">Počisti filtre</a>
+                <p><?= t('Ni izdelkov, ki bi ustrezali izbranim filtrom.') ?></p>
+                <a class="gumb" href="<?= e($kategorija ? '/izdelki.php?kategorija=' . $kategorija['slug'] : '/izdelki.php') ?>"><?= t('Počisti filtre') ?></a>
             </div>
         <?php else: ?>
             <div class="mreza-izdelkov">
@@ -237,14 +252,14 @@ glava($naslov, $kategorija['slug'] ?? 'vse');
         <?php endif; ?>
 
         <?php if ($strani > 1): ?>
-            <nav class="paginacija" aria-label="Strani">
-                <a class="<?= $stran <= 1 ? 'onemogoceno' : '' ?>" href="<?= e(url_z(['stran' => $stran - 1])) ?>">‹ Prejšnja</a>
+            <nav class="paginacija" aria-label="<?= t('Strani') ?>">
+                <a class="<?= $stran <= 1 ? 'onemogoceno' : '' ?>" href="<?= e(url_z(['stran' => $stran - 1])) ?>"><?= t('‹ Prejšnja') ?></a>
                 <?php for ($s = 1; $s <= $strani; $s++): ?>
                     <a class="<?= $s === $stran ? 'trenutna' : '' ?>" href="<?= e(url_z(['stran' => $s])) ?>"><?= $s ?></a>
                 <?php endfor; ?>
-                <a class="<?= $stran >= $strani ? 'onemogoceno' : '' ?>" href="<?= e(url_z(['stran' => $stran + 1])) ?>">Naslednja ›</a>
+                <a class="<?= $stran >= $strani ? 'onemogoceno' : '' ?>" href="<?= e(url_z(['stran' => $stran + 1])) ?>"><?= t('Naslednja ›') ?></a>
             </nav>
-            <p class="paginacija-info">Stran <?= $stran ?> od <?= $strani ?></p>
+            <p class="paginacija-info"><?= t('Stran %d od %d', $stran, $strani) ?></p>
         <?php endif; ?>
     </section>
 </div>

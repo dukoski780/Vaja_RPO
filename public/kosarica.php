@@ -1,6 +1,5 @@
 <?php
-// Košarica: dodajanje izdelka (SCRUM-7) in pregled vsebine.
-// Oddaja naročila ni del 2. cikla.
+// Košarica: dodajanje izdelka (SCRUM-7), pregled vsebine in zneski (SCRUM-8).
 declare(strict_types=1);
 require dirname(__DIR__) . '/src/bootstrap.php';
 
@@ -38,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             preusmeri('/izdelek.php?id=' . $izdelekId . '&barva=' . urlencode($razlicica['barva']));
         }
         $_SESSION['kosarica'][$razlicica['id']] = $nova;
-        obvestilo('Izdelek je dodan v košarico (' . $razlicica['barva'] . ', ' . $razlicica['velikost'] . ').');
+        obvestilo(t('Izdelek je dodan v košarico (%s, %s).', tb($razlicica['barva']), $razlicica['velikost']));
         preusmeri('/izdelek.php?id=' . $izdelekId . '&barva=' . urlencode($razlicica['barva']));
     }
 
@@ -60,41 +59,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     preusmeri('/kosarica.php');
 }
 
-$postavke = [];
-if ($_SESSION['kosarica']) {
-    $ids = array_keys($_SESSION['kosarica']);
-    $st = db()->prepare('SELECT r.id, r.velikost, r.barva, r.barva_hex, r.zaloga, i.id AS izdelek_id, i.naziv, i.cena
-                         FROM razlicice r JOIN izdelki i ON i.id = r.izdelek_id
-                         WHERE r.id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')');
-    $st->execute($ids);
-    foreach ($st->fetchAll() as $r) {
-        $r['kolicina'] = $_SESSION['kosarica'][$r['id']];
-        $postavke[] = $r;
-    }
-}
-$vmesna = array_sum(array_map(fn($p) => $p['cena'] * $p['kolicina'], $postavke));
-$dostava = $vmesna >= 49 || !$postavke ? 0.0 : 3.90;
-$skupaj = $vmesna + $dostava;
-$ddv = $skupaj - $skupaj / 1.22;
+$postavke = kosarica_postavke();
 
 glava('Košarica');
 ?>
-<h1>Košarica</h1>
+<h1><?= t('Košarica') ?></h1>
 <?php if (!$postavke): ?>
     <div class="prazno">
-        <p>Vaša košarica je prazna.</p>
-        <a class="gumb gumb-poln" href="/izdelki.php">Nadaljuj z nakupovanjem</a>
+        <p><?= t('Vaša košarica je prazna.') ?></p>
+        <a class="gumb gumb-poln" href="/izdelki.php"><?= t('Nadaljuj z nakupovanjem') ?></a>
     </div>
 <?php else: ?>
 <div class="kosarica">
     <table class="kosarica-tabela">
-        <thead><tr><th>Izdelek</th><th>Cena</th><th>Količina</th><th>Skupaj</th><th></th></tr></thead>
+        <thead><tr><th><?= t('Izdelek') ?></th><th><?= t('Cena') ?></th><th><?= t('Količina') ?></th><th><?= t('Skupaj') ?></th><th></th></tr></thead>
         <tbody>
         <?php foreach ($postavke as $p): ?>
             <tr>
                 <td class="kosarica-izdelek">
                     <img src="<?= e(slika_url((int) $p['izdelek_id'], $p['barva_hex'])) ?>" alt="">
-                    <div><a href="/izdelek.php?id=<?= $p['izdelek_id'] ?>"><?= e($p['naziv']) ?></a><small><?= e($p['barva']) ?> · <?= e($p['velikost']) ?></small></div>
+                    <div><a href="/izdelek.php?id=<?= $p['izdelek_id'] ?>"><?= e(tb($p['naziv'])) ?></a><small><?= e(tb($p['barva'])) ?> · <?= e($p['velikost']) ?></small></div>
                 </td>
                 <td><?= cena($p['cena']) ?></td>
                 <td>
@@ -111,7 +95,7 @@ glava('Košarica');
                         <?= csrf_polje() ?>
                         <input type="hidden" name="dejanje" value="odstrani">
                         <input type="hidden" name="razlicica_id" value="<?= $p['id'] ?>">
-                        <button class="povezava-gumb" aria-label="Odstrani">✕</button>
+                        <button class="povezava-gumb" aria-label="<?= t('Odstrani') ?>">✕</button>
                     </form>
                 </td>
             </tr>
@@ -119,15 +103,9 @@ glava('Košarica');
         </tbody>
     </table>
     <aside class="povzetek">
-        <h3>Povzetek</h3>
-        <dl>
-            <dt>Vmesna vsota</dt><dd><?= cena($vmesna) ?></dd>
-            <dt>Dostava</dt><dd><?= $dostava ? cena($dostava) : 'brezplačno' ?></dd>
-            <dt>Od tega DDV (22 %)</dt><dd><?= cena($ddv) ?></dd>
-            <dt class="skupaj">Skupaj</dt><dd class="skupaj"><?= cena($skupaj) ?></dd>
-        </dl>
-        <button class="gumb gumb-poln gumb-sirok" disabled title="Oddaja naročila bo na voljo v naslednjem ciklu">Na blagajno</button>
-        <small>Oddaja naročila bo na voljo v naslednjem ciklu.</small>
+        <h3><?= t('Povzetek') ?></h3>
+        <?php povzetek_zneskov(kosarica_zneski($postavke)); ?>
+        <a class="gumb gumb-poln gumb-sirok" href="/blagajna.php"><?= t('Na blagajno') ?></a>
     </aside>
 </div>
 <?php endif; ?>

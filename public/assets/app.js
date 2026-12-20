@@ -1,5 +1,6 @@
 // RPO – MGJ: interakcije na straneh
 document.documentElement.classList.add('js');
+const t = (s) => window.PREVODI?.[s] ?? s;
 
 // Filtri in razvrščanje se uveljavijo takoj ob spremembi.
 const filtri = document.getElementById('filtri');
@@ -31,7 +32,7 @@ if (izbira) {
 
     function osvezi() {
         const b = barva().value;
-        imeBarve.textContent = b;
+        imeBarve.textContent = barva().dataset.ime;
         izbira.querySelectorAll('input[name=velikost]').forEach((v) => {
             const z = razlicice[b]?.[v.value]?.zaloga ?? 0;
             v.disabled = z === 0;
@@ -39,10 +40,10 @@ if (izbira) {
             if (z === 0 && v.checked) v.checked = false;
         });
         const v = velikost();
-        imeVelikosti.textContent = v ? v.value : 'izberite';
+        imeVelikosti.textContent = v ? v.value : t('izberite');
         const r = v ? razlicice[b][v.value] : null;
         razlicicaId.value = r ? r.id : '';
-        sporocilo.textContent = r && r.zaloga <= 5 ? `Samo še ${r.zaloga} ${r.zaloga === 1 ? 'kos' : (r.zaloga === 2 ? 'kosa' : 'kosi')} na zalogi.` : '';
+        sporocilo.textContent = r && r.zaloga <= 5 ? `${t('Samo še')} ${r.zaloga} ${t(r.zaloga === 1 ? 'kos' : (r.zaloga === 2 ? 'kosa' : 'kosi'))} ${t('na zalogi.')}` : '';
         if (r) kolicina.max = Math.min(10, r.zaloga);
     }
 
@@ -59,7 +60,7 @@ if (izbira) {
     izbira.addEventListener('submit', (e) => {
         if (!razlicicaId.value) {
             e.preventDefault();
-            sporocilo.textContent = 'Najprej izberite velikost.';
+            sporocilo.textContent = t('Najprej izberite velikost.');
             sporocilo.style.color = 'var(--rdeca)';
         }
     });

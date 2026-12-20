@@ -39,25 +39,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 glava('Moj profil', 'profil');
 ?>
 <div class="profil">
-    <aside class="profil-meni">
-        <div class="profil-avatar"><?= e(mb_substr($u['ime'], 0, 1) . mb_substr($u['priimek'], 0, 1)) ?></div>
-        <strong><?= e($u['ime'] . ' ' . $u['priimek']) ?></strong>
-        <small><?= e($u['eposta']) ?></small>
-        <nav>
-            <a href="/profil.php" class="aktivno">Osebni podatki</a>
-            <a href="#geslo">Sprememba gesla</a>
-            <span class="onemogoceno" title="Na voljo v naslednjem ciklu">Moja naročila</span>
-        </nav>
-        <form action="/odjava.php" method="post">
-            <?= csrf_polje() ?>
-            <button class="gumb gumb-obroba gumb-sirok">Odjava</button>
-        </form>
-    </aside>
+    <?php profil_meni($u, 'profil'); ?>
 
     <section class="profil-vsebina">
         <div class="racun-kartica">
-            <h1>Osebni podatki</h1>
-            <p class="podnaslov">Član od <?= date('d. m. Y', strtotime($u['ustvarjeno'])) ?></p>
+            <h1><?= t('Osebni podatki') ?></h1>
+            <p class="podnaslov"><?= t('Član od') ?> <?= date('d. m. Y', strtotime($u['ustvarjeno'])) ?></p>
             <form method="post" novalidate>
                 <?= csrf_polje() ?>
                 <input type="hidden" name="dejanje" value="podatki">
@@ -66,21 +53,21 @@ glava('Moj profil', 'profil');
                     <?= polje('priimek', 'Priimek', $v, $napake) ?>
                 </div>
                 <div class="vrstica-2">
-                    <label class="polje"><span>E-pošta</span><input type="email" value="<?= e($u['eposta']) ?>" disabled></label>
+                    <label class="polje"><span><?= t('E-pošta') ?></span><input type="email" value="<?= e($u['eposta']) ?>" disabled></label>
                     <?= polje('telefon', 'Telefon', $v, $napake, 'tel') ?>
                 </div>
-                <h3 class="obrazec-sklop">Naslov za dostavo</h3>
+                <h3 class="obrazec-sklop"><?= t('Naslov za dostavo') ?></h3>
                 <?= polje('naslov', 'Ulica in hišna številka', $v, $napake) ?>
                 <div class="vrstica-2 vrstica-posta">
                     <?= polje('postna_stevilka', 'Poštna številka', $v, $napake, 'text', 'maxlength="4" inputmode="numeric"') ?>
                     <?= polje('kraj', 'Kraj', $v, $napake) ?>
                 </div>
-                <button class="gumb gumb-poln">Shrani spremembe</button>
+                <button class="gumb gumb-poln"><?= t('Shrani spremembe') ?></button>
             </form>
         </div>
 
         <div class="racun-kartica" id="geslo">
-            <h2>Sprememba gesla</h2>
+            <h2><?= t('Sprememba gesla') ?></h2>
             <form method="post" novalidate>
                 <?= csrf_polje() ?>
                 <input type="hidden" name="dejanje" value="geslo">
@@ -89,7 +76,7 @@ glava('Moj profil', 'profil');
                     <?= polje('geslo', 'Novo geslo', [], $napakeGeslo, 'password', 'autocomplete="new-password"') ?>
                     <?= polje('geslo2', 'Ponovite novo geslo', [], $napakeGeslo, 'password', 'autocomplete="new-password"') ?>
                 </div>
-                <button class="gumb gumb-obroba">Spremeni geslo</button>
+                <button class="gumb gumb-obroba"><?= t('Spremeni geslo') ?></button>
             </form>
         </div>
     </section>
