@@ -2,7 +2,7 @@
 
 RPO – MGJ je skupinski projekt pri predmetu Razvoj programske opreme. Po metodi Scrum razvijamo spletno trgovino z ženskimi pajkicami in športnimi oblačili.
 
-**Stanje po 2. ciklu:** dokončali smo podatkovno bazo, seznam izdelkov, stran izdelka in funkcije uporabniškega računa. Izdelek je mogoče dodati v košarico, naročila pa še ni mogoče oddati.
+**Stanje po 3. ciklu:** dokončane so vse obvezne funkcije trgovine. Kupec lahko izdelke dodaja v košarico, odda naročilo, pregleda pretekla naročila in izbere jezik.
 
 **Tehnologije:** PHP, MySQL, HTML in CSS. **Repozitorij:** [Vaja_RPO](https://github.com/dukoski780/Vaja_RPO), veji `dev` in `master`.
 
@@ -13,7 +13,10 @@ RPO – MGJ je skupinski projekt pri predmetu Razvoj programske opreme. Po metod
 | Seznam izdelkov | Brskanje po straneh, razvrščanje po ceni ali nazivu in filtriranje ponudbe. |
 | Stran izdelka | Ogled opisa, tehničnih podatkov, garancije in povezave do uradne strani izdelka; izbira velikosti in barve ter dodajanje v košarico. |
 | Uporabniški račun | Registracija, prijava, odjava, urejanje profila in ponastavitev gesla prek e-pošte. |
-| Podatkovna baza | Podpora za uporabnike, katalog z različicami izdelkov, poslovalnice, naročila in ocene izdelkov. Podpora v bazi še ne pomeni, da so vsi ti postopki na voljo kupcu. |
+| Košarica in naročilo | Spreminjanje količin, izračun davka in dostave, naslov za dostavo (tudi za goste), izbira plačila in dostave ter oddaja naročila. |
+| Moja naročila | Prijavljen kupec vidi številko, status, izdelke, količine, datum in skupno ceno svojih naročil. |
+| Izbira jezika | Gumb z zastavo preklopi vse strani med slovenščino in angleščino. |
+| Podatkovna baza | Podpora za uporabnike, katalog z različicami izdelkov, poslovalnice, naročila in ocene izdelkov. |
 
 ## Primer uporabe
 
@@ -42,12 +45,17 @@ Cilj cikla smo dosegli: dokončali smo vse štiri načrtovane zgodbe, skupaj **2
 
 Napredek smo spremljali v Jiri, za dogovore pa smo uporabljali Discord.
 
-## Načrtovano po 2. ciklu
+### 3. cikel – oddaja naročila in izbira jezika (december 2026)
 
-- **Celotna košarica:** spreminjanje količin, odstranjevanje izdelkov ter izračun zneska, davka in stroškov dostave.
-- **Oddaja naročila:** uporaba shranjenega naslova ali vnos naslova za gosta, prikaz izbire plačila in dostave ter potrditev s številko naročila.
-- **Moja naročila:** registrirani uporabnik vidi pretekla naročila in njihove statuse (prejeto, v obdelavi, poslano, dostavljeno ali preklicano).
-- **Izbira jezika:** preklop med slovenščino in angleščino.
+Cilj cikla smo dosegli: dokončali smo vse tri načrtovane zgodbe, skupaj **14 točk**.
+
+| Zgodba | Rezultat | Točke |
+|---|---|---:|
+| SCRUM-8 | Dokončali smo košarico z naslovom za dostavo, izbiro plačila in dostave ter oddajo naročila. | 8 |
+| SCRUM-10 | Izdelali smo pregled preteklih naročil za registrirane uporabnike. | 3 |
+| SCRUM-11 | Dodali smo izbiro jezika: slovenščina in angleščina na vseh straneh. | 3 |
+
+Hitrost ekipe po ciklih: 5, 21 in 14 točk.
 
 ## Koncept trgovine
 
